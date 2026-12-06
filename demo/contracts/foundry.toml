@@ -1,0 +1,17 @@
+[profile.default]
+src = "src"
+out = "out"
+script = "script"
+libs = ["node_modules"]
+solc_version = "0.8.24"
+optimizer = true
+optimizer_runs = 200
+remappings = [
+    "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+    "forge-std/=node_modules/forge-std/src/",
+]
+# The deploy script writes demo/deployments.json and a copy into each demo site.
+fs_permissions = [{ access = "read-write", path = "../" }]
+
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"

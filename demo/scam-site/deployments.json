@@ -1,0 +1,9 @@
+{
+  "chain_id": 11155111,
+  "mock_token": {"address": "0x5a52Bc59d04f3086656D489637D5AAe3992dFcC5", "symbol": "mUSDT", "name": "Mock USD", "decimals": 6},
+  "drainer": "0x373df8E5BbdFb11A76DFB428869CfCAaa1D584Dd",
+  "legit_spender": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  "trusted_spenders": ["0x0F9BB00982504Bd4577CFe9D48C3a11b07da0e13", "0x000000000022D473030F116dDEE9F6B43aC78BA3"],
+  "scam_site_domain": "uniswap-rewards.xyz",
+  "legit_site_domain": "safeswap.test"
+}
