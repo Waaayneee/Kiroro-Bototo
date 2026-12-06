@@ -1,0 +1,39 @@
+{
+  "request_id": "fixture-002",
+  "in_scope": true,
+  "verdict": "green",
+  "score": -5,
+  "request_type": "erc20_approve",
+  "summary": "This lets SafeSwap's router spend exactly 100 mUSDT. That matches a normal swap.",
+  "summary_source": "template",
+  "details": {
+    "token": {
+      "address": "0x1111111111111111111111111111111111111111",
+      "symbol": "mUSDT",
+      "name": "Mock USD"
+    },
+    "spender": "0x7a3f9c2e8b1d4a6f5e0c3b2a19d8e7f6a5b4c3d2",
+    "amount_display": "100 mUSDT",
+    "expiry_display": null,
+    "exposure_percent": 12
+  },
+  "signals": [
+    {
+      "id": "spender_new_under_7_days",
+      "label": "Spender created 1 hour ago",
+      "points": 20
+    },
+    {
+      "id": "spender_unverified",
+      "label": "Spender code not verified",
+      "points": 15
+    },
+    {
+      "id": "trusted_spender",
+      "label": "Known trusted contract",
+      "points": -40
+    }
+  ],
+  "incomplete_checks": [],
+  "latency_ms": 950
+}

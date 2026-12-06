@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Sign Shield test page</title>
+    <style>
+      body { font: 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+      button { display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 12px; font: inherit; cursor: pointer; }
+      pre { background: #f3f4f6; padding: 12px; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+      .hint { color: #57606a; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>Sign Shield test page</h1>
+    <p class="hint">
+      Serve over http (see extension/README.md). Add <code>?fake</code> to the URL to use a fake wallet instead of MetaMask.
+      The fake wallet is injected 300 ms late and also announced through EIP-6963, to test both paths.
+    </p>
+    <button id="connect">Connect wallet (eth_requestAccounts)</button>
+    <div id="fixtures"></div>
+    <pre id="log"></pre>
+    <script>
+      const FIXTURES = [
+        ['request_erc20_approve_unlimited', 'Approve unlimited (expect RED)'],
+        ['request_erc20_approve_exact_100', 'Approve exactly 100 (expect GREEN)'],
+        ['request_set_approval_for_all_true', 'setApprovalForAll true (in scope)'],
+        ['request_permit2_single_unlimited', 'Permit2 single unlimited (expect RED)'],
+        ['request_erc2612_permit_unlimited', 'ERC-2612 Permit unlimited (expect RED)'],
+        ['request_personal_sign_login_OUT_OF_SCOPE', 'personal_sign login (expect NO popup)'],
+      ];
+      const log = (...a) => (document.getElementById('log').textContent = a.join(' ') + '\n' + document.getElementById('log').textContent);
+
+      if (new URLSearchParams(location.search).has('fake')) {
+        const account = '0x1234567890abcdef1234567890abcdef12345678';
+        const fake = {
+          isFakeWallet: true,
+          async request({ method }) {
+            if (method === 'eth_chainId') return '0xaa36a7';
+            if (method === 'eth_accounts' || method === 'eth_requestAccounts') return [account];
+            log('FAKE WALLET received', method);
+            return 'fake-wallet-result-for-' + method;
+          },
+        };
+        const announce = () =>
+          window.dispatchEvent(
+            new CustomEvent('eip6963:announceProvider', {
+              detail: Object.freeze({ info: { uuid: 'fake-0001', name: 'Fake Wallet', icon: 'data:,', rdns: 'test.fake' }, provider: fake }),
+            })
+          );
+        setTimeout(() => {
+          window.ethereum = fake;
+          window.dispatchEvent(new Event('ethereum#initialized'));
+          announce();
+        }, 300);
+        window.addEventListener('eip6963:requestProvider', announce);
+      }
+
+      let account = null;
+      document.getElementById('connect').onclick = async () => {
+        try {
+          [account] = await window.ethereum.request({ method: 'eth_requestAccounts' });
+          log('Connected', account);
+        } catch (e) {
+          log('Connect failed', e.code, e.message);
+        }
+      };
+
+      for (const [name, label] of FIXTURES) {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.onclick = async () => {
+          const f = await (await fetch(`../dev-fixtures/${name}.json`)).json();
+          const params = f.params;
+          if (account) {
+            if (f.method === 'eth_sendTransaction') params[0].from = account;
+            else if (f.method === 'personal_sign') params[1] = account;
+            else params[0] = account;
+          }
+          log('->', f.method, label);
+          try {
+            const result = await window.ethereum.request({ method: f.method, params });
+            log('RESOLVED', label, JSON.stringify(result));
+          } catch (e) {
+            log('REJECTED', label, 'code=' + e.code, e.message);
+          }
+        };
+        document.getElementById('fixtures').append(b);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "request_id": "fixture-004",
+  "in_scope": true,
+  "verdict": "red",
+  "score": 125,
+  "request_type": "permit2_allowance",
+  "summary": "This is not a claim. It lets a contract created 3 hours ago take all 850 of your mUSDT until 2030. This site is imitating Uniswap.",
+  "summary_source": "ai",
+  "details": {
+    "token": {
+      "address": "0x1111111111111111111111111111111111111111",
+      "symbol": "mUSDT",
+      "name": "Mock USD"
+    },
+    "spender": "0x7a3f9c2e8b1d4a6f5e0c3b2a19d8e7f6a5b4c3d2",
+    "amount_display": "Unlimited",
+    "expiry_display": "2030-01-01",
+    "exposure_percent": 100
+  },
+  "signals": [
+    {
+      "id": "unlimited_amount",
+      "label": "Unlimited amount",
+      "points": 20
+    },
+    {
+      "id": "balance_exposed_over_50",
+      "label": "100% of your mUSDT exposed",
+      "points": 40
+    },
+    {
+      "id": "spender_new_under_7_days",
+      "label": "Spender created 3 hours ago",
+      "points": 20
+    },
+    {
+      "id": "spender_unverified",
+      "label": "Spender code not verified",
+      "points": 15
+    },
+    {
+      "id": "lookalike_domain",
+      "label": "Site imitates uniswap.org",
+      "points": 30
+    }
+  ],
+  "incomplete_checks": [],
+  "latency_ms": 1840
+}

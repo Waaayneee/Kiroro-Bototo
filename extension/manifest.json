@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Sign Shield",
+  "version": "0.1.0",
+  "description": "Warns you before you sign a dangerous token approval or Permit.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://localhost:8000/*", "http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Sign Shield", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["inpage.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

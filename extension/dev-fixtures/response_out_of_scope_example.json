@@ -1,0 +1,13 @@
+{
+  "request_id": "fixture-006",
+  "in_scope": false,
+  "verdict": null,
+  "score": null,
+  "request_type": null,
+  "summary": null,
+  "summary_source": null,
+  "details": null,
+  "signals": [],
+  "incomplete_checks": [],
+  "latency_ms": 3
+}
