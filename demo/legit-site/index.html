@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeSwap</title>
+<!-- SIGN SHIELD DEMO: legitimate test app, Sepolia testnet only. -->
+<style>
+  :root { --bg:#f5f7fa; --card:#ffffff; --line:#e3e8ef; --text:#1a2233; --muted:#667085; --brand:#1f6feb; --ok:#12805c; --err:#c0362c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; padding:16px 28px; background:white; border-bottom:1px solid var(--line); }
+  .brand { font-weight:700; font-size:18px; display:flex; gap:8px; align-items:center; }
+  .brand i { width:22px; height:22px; border-radius:6px; background:var(--brand); display:inline-block; }
+  .pill { font-size:13px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
+  main { max-width:460px; margin:40px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  h2 { margin:0 0 4px; font-size:20px; }
+  p.sub { margin:0 0 18px; color:var(--muted); font-size:14px; }
+  .row { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); padding:6px 0; border-bottom:1px solid var(--line); }
+  .row:last-of-type { border-bottom:0; }
+  .row b { color:var(--text); font-weight:600; }
+  button { width:100%; padding:12px; margin-top:10px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--line); background:white; color:var(--text); }
+  button.primary { background:var(--brand); border-color:var(--brand); color:white; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  #log { margin-top:14px; font: 12px/1.5 ui-monospace, Consolas, monospace; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px; min-height:40px; white-space:pre-wrap; word-break:break-all; color:var(--muted); }
+  .ok { color:var(--ok); } .err { color:var(--err); }
+  details { margin-top:18px; font-size:13px; color:var(--muted); }
+  details button { font-size:13px; padding:8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i>SafeSwap</div>
+  <span class="pill" id="net">Not connected</span>
+</header>
+
+<main>
+  <div class="card">
+    <h2>Swap mUSDT</h2>
+    <p class="sub">Approve exactly what you want to swap. SafeSwap never asks for unlimited access.</p>
+
+    <div class="row"><span>Wallet</span><b id="acct">-</b></div>
+    <div class="row"><span>mUSDT balance</span><b id="bal">-</b></div>
+    <div class="row"><span>Spender</span><b id="spender">SafeSwapRouter</b></div>
+
+    <button class="primary" id="btnConnect">Connect wallet</button>
+    <button id="btnApprove" disabled>Approve 100 mUSDT</button>
+    <button id="btnSignIn" disabled>Sign in</button>
+
+    <div id="log">Connect your wallet to start.</div>
+
+    <details>
+      <summary>Presenter tools (reset between rehearsals)</summary>
+      <p>Removes any approval the demo wallet gave the Drainer on the scam site, so <code>drain.sh</code> has nothing to take.
+         Sign Shield may show a popup for this; click Continue.</p>
+      <button id="btnRevoke" disabled>Revoke Drainer approval (set to 0)</button>
+    </details>
+  </div>
+</main>
+
+<script>
+// Addresses load from ./deployments.json (written by demo/scripts/deploy.sh).
+// If that file is missing, paste the addresses here instead.
+const CONFIG = {
+  chainId: 11155111,
+  mockToken: "",     // MockUSD address
+  legitSpender: "",  // SafeSwapRouter address
+  drainer: "",       // Drainer address (only for the presenter reset button)
+  decimals: 6,
+  symbol: "mUSDT",
+};
+const SEPOLIA_HEX = "0xaa36a7";
+
+let account = null;
+const $ = (id) => document.getElementById(id);
+const log = (msg, cls) => { $("log").innerHTML = `<span class="${cls || ""}">${msg}</span>`; };
+
+async function loadDeployments() {
+  try {
+    const r = await fetch("deployments.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    CONFIG.mockToken = d.mock_token.address;
+    CONFIG.legitSpender = d.legit_spender;
+    CONFIG.drainer = d.drainer;
+    CONFIG.decimals = d.mock_token.decimals;
+    CONFIG.symbol = d.mock_token.symbol;
+  } catch (e) {
+    if (!CONFIG.mockToken || !CONFIG.legitSpender) {
+      log("Setup: deployments.json not found and no addresses in CONFIG. Run demo/scripts/deploy.sh.", "err");
+    }
+  }
+  if (CONFIG.legitSpender) $("spender").textContent = "SafeSwapRouter " + CONFIG.legitSpender.slice(0, 6) + "…" + CONFIG.legitSpender.slice(-4);
+}
+
+const pad32 = (hexNo0x) => hexNo0x.toLowerCase().padStart(64, "0");
+const encodeApprove = (spender, amount) => "0x095ea7b3" + pad32(spender.slice(2)) + pad32(BigInt(amount).toString(16));
+const encodeBalanceOf = (owner) => "0x70a08231" + pad32(owner.slice(2));
+const utf8ToHex = (s) => "0x" + Array.from(new TextEncoder().encode(s), (b) => b.toString(16).padStart(2, "0")).join("");
+
+function formatUnits(big, decimals) {
+  const s = big.toString().padStart(decimals + 1, "0");
+  const whole = s.slice(0, -decimals), frac = s.slice(-decimals).replace(/0+$/, "");
+  return Number(whole).toLocaleString() + (frac ? "." + frac : "");
+}
+
+async function refreshBalance() {
+  if (!account || !CONFIG.mockToken) return;
+  try {
+    const res = await window.ethereum.request({ method: "eth_call", params: [{ to: CONFIG.mockToken, data: encodeBalanceOf(account) }, "latest"] });
+    $("bal").textContent = formatUnits(BigInt(res), CONFIG.decimals) + " " + CONFIG.symbol;
+  } catch { $("bal").textContent = "?"; }
+}
+
+async function ensureSepolia() {
+  const current = await window.ethereum.request({ method: "eth_chainId" });
+  if (current === SEPOLIA_HEX) return;
+  try {
+    await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: SEPOLIA_HEX }] });
+  } catch (e) {
+    if (e.code === 4902) {
+      await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
+        chainId: SEPOLIA_HEX, chainName: "Sepolia", nativeCurrency: { name: "Sepolia Ether", symbol: "ETH", decimals: 18 },
+        rpcUrls: ["https://rpc.sepolia.org"], blockExplorerUrls: ["https://sepolia.etherscan.io"] }] });
+    } else throw e;
+  }
+}
+
+async function connect() {
+  if (!window.ethereum) { log("No wallet found. Install MetaMask.", "err"); return; }
+  try {
+    account = (await window.ethereum.request({ method: "eth_requestAccounts" }))[0];
+    await ensureSepolia();
+    $("acct").textContent = account.slice(0, 6) + "…" + account.slice(-4);
+    $("net").textContent = "Sepolia";
+    $("btnConnect").textContent = "Connected";
+    $("btnApprove").disabled = $("btnSignIn").disabled = $("btnRevoke").disabled = false;
+    log("Connected.", "ok");
+    refreshBalance();
+  } catch (e) { log("Connect failed: " + (e.message || e), "err"); }
+}
+
+async function sendApprove(spender, amount, label) {
+  try {
+    log(label + "…");
+    const tx = await window.ethereum.request({ method: "eth_sendTransaction", params: [{
+      from: account, to: CONFIG.mockToken, value: "0x0", data: encodeApprove(spender, amount) }] });
+    log("✓ " + label + " sent. Tx " + tx, "ok");
+  } catch (e) { log(e.code === 4001 ? "Request rejected." : label + " failed: " + (e.message || e), "err"); }
+}
+
+// "Approve 100 mUSDT" -> approve(SafeSwapRouter, 100 * 10^6)
+const approve100 = () => sendApprove(CONFIG.legitSpender, 100n * 10n ** BigInt(CONFIG.decimals), "Approve 100 " + CONFIG.symbol);
+
+// Presenter reset -> approve(Drainer, 0)
+const revokeDrainer = () => sendApprove(CONFIG.drainer, 0n, "Revoke Drainer approval");
+
+// "Sign in" -> personal_sign login message. Out of scope: Sign Shield should NOT pop up.
+async function signIn() {
+  try {
+    const nonce = Math.floor(Math.random() * 1e6);
+    const msg = `Sign in to SafeSwap\n\nThis request will not trigger a transaction or cost any gas.\n\nWallet: ${account}\nNonce: ${nonce}`;
+    log("Waiting for login signature…");
+    const sig = await window.ethereum.request({ method: "personal_sign", params: [utf8ToHex(msg), account] });
+    log("✓ Signed in. " + sig.slice(0, 42) + "…", "ok");
+  } catch (e) { log(e.code === 4001 ? "Request rejected." : "Sign in failed: " + (e.message || e), "err"); }
+}
+
+$("btnConnect").onclick = connect;
+$("btnApprove").onclick = approve100;
+$("btnSignIn").onclick = signIn;
+$("btnRevoke").onclick = revokeDrainer;
+if (window.ethereum) window.ethereum.on?.("accountsChanged", (a) => { account = a[0] || null; refreshBalance(); });
+loadDeployments();
+</script>
+</body>
+</html>
