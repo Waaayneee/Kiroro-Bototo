@@ -140,3 +140,13 @@ Delete the generated `deployments.json` files afterwards, because they hold loca
 | `uniswap-rewards.xyz` doesn't load | The hosts file wasn't saved as admin, or the DNS cache is stale. Check `ping uniswap-rewards.xyz` |
 | Balance shows `?` | MetaMask isn't on Sepolia, or the token address is wrong |
 | Approve fails with "insufficient funds" | The demo wallet needs a little Sepolia ETH for gas |
+| SafeSwap "Approve 100 mUSDT" shows **amber**, not green | The scanner couldn't finish the contract-age or verification check, and missing data never gives green. Check that `scanner/.env` has `ETHERSCAN_API_KEY` and `SEPOLIA_RPC_URL`. Etherscan can take a few minutes to index newly deployed contracts, so deploy early and run one test scan before the demo |
+
+## Verified with the scanner (local chain, no Etherscan key)
+
+| Button | Verdict |
+|---|---|
+| Scam: Claim airdrop | Red (score 100: unlimited, 100% exposed, lookalike domain, expiry 2030) |
+| Scam: Verify eligibility | Red (score 90: unlimited, 100% exposed, lookalike domain) |
+| Legit: Approve 100 mUSDT | Amber without Etherscan (trusted spender, -40). Expected green on Sepolia with the key |
+| Legit: Sign in | Not in scope, no popup |
