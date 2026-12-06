@@ -9,16 +9,21 @@ import {Drainer} from "../src/Drainer.sol";
 /// @notice Deploys MockUSD, SafeSwapRouter and Drainer, mints 850 mUSDT to the demo
 ///         wallet, and writes demo/deployments.json (CONTRACT.md section 9) plus a copy
 ///         into each demo site.
-/// Env: DEPLOYER_PRIVATE_KEY, DEMO_WALLET_ADDRESS
+/// Env: DEMO_WALLET_ADDRESS, and either DEPLOYER_PRIVATE_KEY (real Sepolia) or
+///      DEPLOYER_ADDRESS with `--unlocked` (local Sepolia fork, no key needed).
 contract Deploy is Script {
     uint256 constant DEMO_BALANCE = 850 * 1e6; // 850 mUSDT, 6 decimals
+    /// Canonical Uniswap Permit2. Verified and long-deployed on Sepolia, trusted by the scanner.
+    /// The legit site approves it, like a real Uniswap swap does.
+    address constant PERMIT2 = 0x000000000022D473030F116dDEE9F6B43aC78BA3;
 
     function run() external {
-        uint256 pk = vm.envUint("DEPLOYER_PRIVATE_KEY");
-        address deployer = vm.addr(pk);
+        uint256 pk = vm.envOr("DEPLOYER_PRIVATE_KEY", uint256(0));
+        address deployer = pk != 0 ? vm.addr(pk) : vm.envAddress("DEPLOYER_ADDRESS");
         address demoWallet = vm.envAddress("DEMO_WALLET_ADDRESS");
 
-        vm.startBroadcast(pk);
+        if (pk != 0) vm.startBroadcast(pk);
+        else vm.startBroadcast(deployer);
         MockUSD token = new MockUSD(deployer);
         SafeSwapRouter router = new SafeSwapRouter();
         Drainer drainer = new Drainer(deployer);
@@ -42,8 +47,8 @@ contract Deploy is Script {
             '  "chain_id": 11155111,\n',
             '  "mock_token": {"address": "', vm.toString(token), '", "symbol": "mUSDT", "name": "Mock USD", "decimals": 6},\n',
             '  "drainer": "', vm.toString(drainer), '",\n',
-            '  "legit_spender": "', vm.toString(router), '",\n',
-            '  "trusted_spenders": ["', vm.toString(router), '"],\n',
+            '  "legit_spender": "', vm.toString(PERMIT2), '",\n',
+            '  "trusted_spenders": ["', vm.toString(router), '", "', vm.toString(PERMIT2), '"],\n',
             '  "scam_site_domain": "uniswap-rewards.xyz",\n',
             '  "legit_site_domain": "safeswap.test"\n',
             "}\n"

