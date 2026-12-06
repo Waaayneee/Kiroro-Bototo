@@ -1,0 +1,11 @@
+{
+  "_note": "Spenders that earn trusted_spender (minus 40). Keyed by chain id. '*' applies to every chain. Addresses from demo/deployments.json trusted_spenders are added at runtime.",
+  "*": [
+    "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+  ],
+  "1": [
+    "0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af",
+    "0x3fC91A3afd70395Cd496C647d5a6CC9D4B2b7FAD"
+  ],
+  "11155111": []
+}
