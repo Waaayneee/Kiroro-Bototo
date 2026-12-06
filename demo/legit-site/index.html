@@ -6,57 +6,87 @@
 <title>SafeSwap</title>
 <!-- SIGN SHIELD DEMO: legitimate test app, Sepolia testnet only. -->
 <style>
-  :root { --bg:#f5f7fa; --card:#ffffff; --line:#e3e8ef; --text:#1a2233; --muted:#667085; --brand:#1f6feb; --ok:#12805c; --err:#c0362c; }
+  /* Dark, calm wallet-style look (inspired by the team's popup mockups). */
+  :root { --bg:#161616; --card:#262626; --panel:#1e1e1e; --line:#3a3a3a; --text:#f2f2f2; --muted:#a3a3a3;
+          --blue:#2f7fe6; --blue-hi:#3a8af0; --ok:#4ccf8f; --err:#ff7a70; }
   * { box-sizing:border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; align-items:center; justify-content:space-between; padding:16px 28px; background:white; border-bottom:1px solid var(--line); }
-  .brand { font-weight:700; font-size:18px; display:flex; gap:8px; align-items:center; }
-  .brand i { width:22px; height:22px; border-radius:6px; background:var(--brand); display:inline-block; }
-  .pill { font-size:13px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
-  main { max-width:460px; margin:40px auto; padding:0 16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; }
-  h2 { margin:0 0 4px; font-size:20px; }
-  p.sub { margin:0 0 18px; color:var(--muted); font-size:14px; }
-  .row { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); padding:6px 0; border-bottom:1px solid var(--line); }
-  .row:last-of-type { border-bottom:0; }
-  .row b { color:var(--text); font-weight:600; }
-  button { width:100%; padding:12px; margin-top:10px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; border:1px solid var(--line); background:white; color:var(--text); }
-  button.primary { background:var(--brand); border-color:var(--brand); color:white; }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  #log { margin-top:14px; font: 12px/1.5 ui-monospace, Consolas, monospace; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:10px; min-height:40px; white-space:pre-wrap; word-break:break-all; color:var(--muted); }
+  body { margin:0; min-height:100vh; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 28px; }
+  .brand { font-weight:700; font-size:18px; display:flex; gap:10px; align-items:center; }
+  .brand i { width:24px; height:24px; border-radius:7px; background:linear-gradient(135deg, var(--blue), #6aa9ff); display:inline-block; }
+  .addr { flex:1; max-width:420px; display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line);
+          border-radius:10px; padding:8px 12px; color:var(--muted); font-size:14px; }
+  .addr svg { width:13px; height:13px; fill:none; stroke:var(--muted); stroke-width:2.2; }
+  .pill { font-size:13px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+  .pill.on { color:var(--ok); border-color:#2f5f47; }
+  main { max-width:520px; margin:28px auto 60px; padding:0 16px; }
+  .label { color:var(--muted); font-size:15px; margin:0 0 10px 2px; }
+  .card { background:var(--card); border-radius:16px; padding:18px; }
+  .inner { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .site { color:var(--muted); font-size:14px; }
+  h2 { margin:4px 0 6px; font-size:22px; }
+  p.sub { margin:0 0 14px; font-size:15px; line-height:1.4; }
+  .rows { border-top:1px solid var(--line); padding-top:8px; }
+  .row { display:flex; justify-content:space-between; font-size:15px; color:var(--muted); padding:6px 0; }
+  .row b { color:var(--text); font-weight:500; font-variant-numeric:tabular-nums; }
+  .btns { display:grid; grid-template-columns:1fr 1.4fr; gap:10px; margin-top:16px; }
+  button { width:100%; padding:12px; border-radius:10px; font-size:16px; font-weight:500; cursor:pointer; border:1px solid var(--line);
+           background:transparent; color:var(--text); transition:background .15s, filter .15s; }
+  button:hover:not(:disabled) { background:#2e2e2e; }
+  button.white { background:#f0f0f0; color:#111; border-color:#f0f0f0; font-weight:600; margin-top:16px; }
+  button.white:hover:not(:disabled) { background:#ffffff; }
+  button.blue { background:var(--blue); border-color:var(--blue); color:white; }
+  button.blue:hover:not(:disabled) { background:var(--blue-hi); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .note { color:var(--muted); font-size:14px; margin:12px 2px 0; }
+  #log { margin-top:14px; font: 13px/1.5 ui-monospace, Consolas, monospace; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+         padding:10px 12px; min-height:42px; white-space:pre-wrap; word-break:break-all; color:var(--muted); }
   .ok { color:var(--ok); } .err { color:var(--err); }
-  details { margin-top:18px; font-size:13px; color:var(--muted); }
-  details button { font-size:13px; padding:8px; }
+  details { margin-top:22px; font-size:13px; color:var(--muted); }
+  summary { cursor:pointer; }
+  details button { font-size:13px; padding:8px; margin-top:6px; }
+  code { color:var(--text); }
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><i></i>SafeSwap</div>
+  <div class="addr"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="host">safeswap.test</span></div>
   <span class="pill" id="net">Not connected</span>
 </header>
 
 <main>
+  <p class="label">Swap mUSDT</p>
   <div class="card">
-    <h2>Swap mUSDT</h2>
-    <p class="sub">Approve exactly what you want to swap. SafeSwap never asks for unlimited access.</p>
+    <div class="inner">
+      <div class="site" id="site">safeswap.test</div>
+      <h2>Spending cap request</h2>
+      <p class="sub">SafeSwap asks for exactly what you swap. Never unlimited access.</p>
+      <div class="rows">
+        <div class="row"><span>Wallet</span><b id="acct">-</b></div>
+        <div class="row"><span>Balance</span><b id="bal">-</b></div>
+        <div class="row"><span>Spender</span><b id="spender">SafeSwapRouter</b></div>
+        <div class="row"><span>Amount</span><b>100 mUSDT</b></div>
+        <div class="row"><span>Network</span><b>Sepolia testnet</b></div>
+      </div>
 
-    <div class="row"><span>Wallet</span><b id="acct">-</b></div>
-    <div class="row"><span>mUSDT balance</span><b id="bal">-</b></div>
-    <div class="row"><span>Spender</span><b id="spender">SafeSwapRouter</b></div>
-
-    <button class="primary" id="btnConnect">Connect wallet</button>
-    <button id="btnApprove" disabled>Approve 100 mUSDT</button>
-    <button id="btnSignIn" disabled>Sign in</button>
+      <button class="white" id="btnConnect">Connect wallet</button>
+      <div class="btns">
+        <button id="btnSignIn" disabled>Sign in</button>
+        <button class="blue" id="btnApprove" disabled>Approve 100 mUSDT</button>
+      </div>
+    </div>
 
     <div id="log">Connect your wallet to start.</div>
-
-    <details>
-      <summary>Presenter tools (reset between rehearsals)</summary>
-      <p>Removes any approval the demo wallet gave the Drainer on the scam site, so <code>drain.sh</code> has nothing to take.
-         Sign Shield may show a popup for this; click Continue.</p>
-      <button id="btnRevoke" disabled>Revoke Drainer approval (set to 0)</button>
-    </details>
   </div>
+  <p class="note">Sign in is a free login message. Approve sets an exact 100 mUSDT cap for SafeSwapRouter.</p>
+
+  <details>
+    <summary>Presenter tools (reset between rehearsals)</summary>
+    <p>Removes any approval the demo wallet gave the Drainer on the scam site, so <code>drain.sh</code> has nothing to take.
+       Sign Shield may show a popup for this; click Continue.</p>
+    <button id="btnRevoke" disabled>Revoke Drainer approval (set to 0)</button>
+  </details>
 </main>
 
 <script>
@@ -133,7 +163,7 @@ async function connect() {
     account = (await window.ethereum.request({ method: "eth_requestAccounts" }))[0];
     await ensureSepolia();
     $("acct").textContent = account.slice(0, 6) + "…" + account.slice(-4);
-    $("net").textContent = "Sepolia";
+    $("net").textContent = "Sepolia"; $("net").classList.add("on");
     $("btnConnect").textContent = "Connected";
     $("btnApprove").disabled = $("btnSignIn").disabled = $("btnRevoke").disabled = false;
     log("Connected.", "ok");
@@ -172,6 +202,7 @@ $("btnApprove").onclick = approve100;
 $("btnSignIn").onclick = signIn;
 $("btnRevoke").onclick = revokeDrainer;
 if (window.ethereum) window.ethereum.on?.("accountsChanged", (a) => { account = a[0] || null; refreshBalance(); });
+$("host").textContent = $("site").textContent = location.hostname;
 loadDeployments();
 </script>
 </body>
