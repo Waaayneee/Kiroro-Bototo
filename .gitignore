@@ -1,0 +1,22 @@
+# secrets
+.env
+*.env
+!.env.example
+
+# node
+node_modules/
+dist/
+
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# foundry
+out/
+cache/
+broadcast/
+
+# os
+.DS_Store

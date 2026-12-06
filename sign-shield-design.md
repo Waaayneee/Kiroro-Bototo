@@ -1,10 +1,10 @@
 # Sign Shield, design outline
 
 Date 2026-12-06
-Status, draft for team review
+Status, approved by the team
 Owner, Wayne's team (CSC x Kiro 26 hackathon)
 
-Lines marked **(proposed)** are suggestions not yet confirmed by the team. Everything else has been agreed.
+Items marked **(proposed)** were suggestions and have since been approved. Build details live in `shared/CONTRACT.md` and `TEAM_ROLES.md`.
 
 ---
 
@@ -181,19 +181,18 @@ Demo assets needed are a mock token with Permit support, a drainer contract, a f
 - Works with any wallet, Grammarly-style popup
 - Prototype is desktop browser only
 
-**Proposed, awaiting confirmation**
 - `increaseAllowance` and Permit2 signature transfers are also checked
 - Extra signals and point values in section 8
 - 3 second speed target
 - Transaction simulation left as a stretch goal
 - Malaysia and SEA as the pitch focus
+- Build time is 2 hours, with 3 people each using their own Claude Code
+- Scanner in Python with FastAPI
+- OpenAI writes the explanations, with template fallback
 
 ## 14. Left open
 
-- Build time available and number of people coding, which decides whether simulation fits
-- Scanner language (Node with TypeScript, or Python)
-- AI provider
-- Lookalike domain list (which sites to protect)
+- Lookalike domain list (the scanner role picks a starting list, see `shared/CONTRACT.md`)
 
 ## 15. Later (out of prototype scope)
 

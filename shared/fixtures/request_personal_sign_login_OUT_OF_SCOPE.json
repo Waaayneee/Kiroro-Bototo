@@ -1,0 +1,11 @@
+{
+  "request_id": "fixture-006",
+  "origin": "safeswap.test",
+  "chain_id": 11155111,
+  "from": "0x1234567890abcdef1234567890abcdef12345678",
+  "method": "personal_sign",
+  "params": [
+    "0x5369676e20696e20746f2053616665537761700a4e6f6e636520383231",
+    "0x1234567890abcdef1234567890abcdef12345678"
+  ]
+}
