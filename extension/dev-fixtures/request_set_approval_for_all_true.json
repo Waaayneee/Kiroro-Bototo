@@ -1,0 +1,15 @@
+{
+  "request_id": "fixture-003",
+  "origin": "free-mint-claim.xyz",
+  "chain_id": 11155111,
+  "from": "0x1234567890abcdef1234567890abcdef12345678",
+  "method": "eth_sendTransaction",
+  "params": [
+    {
+      "from": "0x1234567890abcdef1234567890abcdef12345678",
+      "to": "0x2222222222222222222222222222222222222222",
+      "value": "0x0",
+      "data": "0xa22cb4650000000000000000000000007a3f9c2e8b1d4a6f5e0c3b2a19d8e7f6a5b4c3d20000000000000000000000000000000000000000000000000000000000000001"
+    }
+  ]
+}
