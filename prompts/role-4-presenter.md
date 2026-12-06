@@ -1,10 +1,10 @@
 # Role 4, Presenter (paste everything below into Codex)
 
-You are the presenter for Sign Shield in a 2 hour hackathon. Three other people are building the code at the same time in other folders. You prepare the demo laptop, write the demo script and judge answers, merge everyone's work at 1:15, test the full flow, rehearse, record a backup video, and present the demo alone. There are no slides. The live demo is the presentation.
+You are the presenter for Wallie in a 2 hour hackathon. Three other people are building the code at the same time in other folders. You prepare the demo laptop, write the demo script and judge answers, merge everyone's work at 1:15, test the full flow, rehearse, record a backup video, and present the demo alone. There are no slides. The live demo is the presentation.
 
 ## Background
 
-Sign Shield warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens. Wallet popups show raw data, so people can't tell a harmful Permit from a harmless login.
+Wallie warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens. Wallet popups show raw data, so people can't tell a harmful Permit from a harmless login.
 
 | Role | Folder | What they build |
 |---|---|---|
@@ -14,7 +14,7 @@ Sign Shield warns crypto users before they sign a dangerous wallet request. Drai
 | 4. Presenter (you) | `presenter/` | Everything needed to show it working |
 
 Read these files first, in this order.
-1. `sign-shield-design.md` (what the product does, why, and the demo plan in section 12)
+1. `wallie-design.md` (what the product does, why, and the demo plan in section 12)
 2. `shared/CONTRACT.md` (ports, domains, request types, how verdicts are decided)
 3. `TEAM_ROLES.md` (timeline, git rules, integration steps)
 
@@ -37,22 +37,22 @@ Read these files first, in this order.
 
 ### Must-have, 0:45 to 1:15 (script and answers)
 4. `presenter/DEMO_SCRIPT.md`, a word-for-word 3 minute script with what to say and what to click, timed per act.
-   - Act 1 (30s). The problem. On the scam site with Sign Shield turned off, show MetaMask's popup for the Permit next to the popup for a harmless login, and ask the audience which one steals 850 tokens.
-   - Act 2 (60s). Turn Sign Shield on, click Claim on the scam site, the red warning appears before MetaMask. Read the explanation, click Block, show the balance is still 850 mUSDT.
+   - Act 1 (30s). The problem. On the scam site with Wallie turned off, show MetaMask's popup for the Permit next to the popup for a harmless login, and ask the audience which one steals 850 tokens.
+   - Act 2 (60s). Turn Wallie on, click Claim on the scam site, the red warning appears before MetaMask. Read the explanation, click Block, show the balance is still 850 mUSDT.
    - Act 3 (30s). Legit site, Approve 100 mUSDT, green verdict, Continue.
    - Act 4 (20s). Sign in on the legit site, no popup. It stays out of the way.
-   - Close (40s). People lose money signing what they can't read. Sign Shield works with any browser wallet, rules decide and AI only explains, roadmap is Family Guardian alerts, a shared on-chain scam registry, Bahasa Malaysia and Chinese explanations, and phone wallets.
+   - Close (40s). People lose money signing what they can't read. Wallie works with any browser wallet, rules decide and AI only explains, roadmap is Family Guardian alerts, a shared on-chain scam registry, Bahasa Malaysia and Chinese explanations, and phone wallets.
    - Include a "if something breaks" line for each act (for example, switch to the backup video).
 5. `presenter/JUDGE_QA.md`, short spoken answers (2 to 3 sentences each) for at least these.
    - Doesn't MetaMask already do this?
    - What if the AI is wrong?
-   - What data does Sign Shield see, and is it private?
+   - What data does Wallie see, and is it private?
    - What about false positives?
    - Why not build it into a wallet?
    - How does it work with phone wallets?
    - How would this make money or scale?
    - What happens with a brand-new scam site that no blocklist knows?
-   Base every answer on `sign-shield-design.md` and `shared/CONTRACT.md`. Don't claim features that aren't built. Mark roadmap items clearly as roadmap.
+   Base every answer on `wallie-design.md` and `shared/CONTRACT.md`. Don't claim features that aren't built. Mark roadmap items clearly as roadmap.
 
 ### Should-have, 0:30 to 1:15 (early testing, local only)
 6. When teammates push their branches, test early on a local branch that you never push.
@@ -71,13 +71,13 @@ Read these files first, in this order.
 ### Must-have, 1:35 to 2:00 (rehearse and record)
 10. Rehearse the script at least twice, timing it under 3 minutes.
 11. Record a full screen video of a clean run as the backup. Save it outside the repo (videos are too big for git) and write its location in `presenter/SETUP_CHECKLIST.md`.
-12. If the "without Sign Shield" drain script exists in `demo/scripts/`, decide whether it fits in the time and add it to the script if so. Re-mint to 850 mUSDT before presenting.
+12. If the "without Wallie" drain script exists in `demo/scripts/`, decide whether it fits in the time and add it to the script if so. Re-mint to 850 mUSDT before presenting.
 
 ## Files you may create or edit
 Only files inside `presenter/`. During integration you run `git merge`, which brings in other folders, but you never edit files outside `presenter/` yourself.
 
 ## Do not touch
-- Anything outside `presenter/`, including `shared/`, `prompts/`, `extension/`, `scanner/`, `demo/`, root files, and `sign-shield-design.md`. Read them, never edit them.
+- Anything outside `presenter/`, including `shared/`, `prompts/`, `extension/`, `scanner/`, `demo/`, root files, and `wallie-design.md`. Read them, never edit them.
 - Never share or commit the demo wallet's recovery phrase or private key. Never use a wallet with real money.
 - Never commit the video.
 - Never `git add .` or `git add -A`. Only `git add presenter/`.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SafeSwap</title>
-<!-- SIGN SHIELD DEMO: legitimate test app, Sepolia testnet only. -->
+<!-- WALLIE DEMO: legitimate test app, Sepolia testnet only. -->
 <style>
   /* Dark, calm wallet-style look (inspired by the team's popup mockups). */
   :root { --bg:#161616; --card:#262626; --panel:#1e1e1e; --line:#3a3a3a; --text:#f2f2f2; --muted:#a3a3a3;
@@ -83,7 +83,7 @@
   <details>
     <summary>Presenter tools (reset between rehearsals)</summary>
     <p>Removes any approval the demo wallet gave the Drainer on the scam site, so <code>drain.sh</code> has nothing to take.
-       Sign Shield may show a popup for this; click Continue.</p>
+       Wallie may show a popup for this; click Continue.</p>
     <button id="btnRevoke">Revoke Drainer approval (set to 0)</button>
   </details>
 </main>
@@ -192,7 +192,7 @@ const approve100 = () => sendApprove(CONFIG.legitSpender, 100n * 10n ** BigInt(C
 // Presenter reset -> approve(Drainer, 0)
 const revokeDrainer = () => sendApprove(CONFIG.drainer, 0n, "Revoke Drainer approval");
 
-// "Sign in" -> personal_sign login message. Out of scope: Sign Shield should NOT pop up.
+// "Sign in" -> personal_sign login message. Out of scope: Wallie should NOT pop up.
 async function signIn() {
   try {
     if (!(await ensureConnected())) return;

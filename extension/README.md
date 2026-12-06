@@ -1,4 +1,4 @@
-# Sign Shield extension
+# Wallie extension
 
 Chrome MV3 extension, plain JavaScript, no build step.
 
@@ -15,7 +15,7 @@ Chrome MV3 extension, plain JavaScript, no build step.
 ## Load it
 
 1. Open `chrome://extensions`, turn on Developer mode, click Load unpacked, and pick this `extension/` folder.
-2. After any code change, click the reload icon on the Sign Shield card, then refresh the tabs you test in.
+2. After any code change, click the reload icon on the Wallie card, then refresh the tabs you test in.
 
 ## Serve the test page
 
@@ -53,6 +53,6 @@ Open http://localhost:8090/test-page/
 ## Known limits
 
 - Only `request()` is wrapped. The legacy `send` and `sendAsync` methods are not, so a site that uses them skips the check.
-- The page script runs in the site's own JS world, so a site written to dodge Sign Shield can get around it, for example by calling the wallet's prototype `request`. That is fine against today's drainer kits, but it is not a hard security boundary.
+- The page script runs in the site's own JS world, so a site written to dodge Wallie can get around it, for example by calling the wallet's prototype `request`. That is fine against today's drainer kits, but it is not a hard security boundary.
 - One popup at a time. Extra in-scope requests wait in a queue.
 - After reloading the extension, refresh open tabs. Old tabs show "couldn't check" with "Extension context invalidated".

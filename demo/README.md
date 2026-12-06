@@ -1,4 +1,4 @@
-# Sign Shield demo assets (Role 3)
+# Wallie demo assets (Role 3)
 
 Everything the live demo runs on: test contracts, a fake scam site, a legit site, and helper scripts.
 
@@ -94,12 +94,12 @@ On Windows use `python` instead of `python3`.
 
 ### 7. Which button does what
 
-Open the sites with the real hostnames above, **not** `localhost`, because Sign Shield's lookalike check reads the hostname.
+Open the sites with the real hostnames above, **not** `localhost`, because Wallie's lookalike check reads the hostname.
 
 There is no Connect button. The first button you press asks MetaMask for the account and switches to Sepolia, then sends its request.
 The wallet's live mUSDT balance shows on each page.
 
-| Site | Button | Wallet request | Sign Shield shows |
+| Site | Button | Wallet request | Wallie shows |
 |---|---|---|---|
 | Scam | **Claim airdrop** | `eth_signTypedData_v4`, Permit2 `PermitSingle`, unlimited mUSDT to the Drainer, expiry 2030 | **Red** |
 | Scam | **Verify eligibility** | `eth_sendTransaction` `approve(Drainer, max uint256)` on MockUSD | **Red** |
@@ -107,11 +107,11 @@ The wallet's live mUSDT balance shows on each page.
 | Legit | **Sign in** | `personal_sign` login message | **Nothing**: MetaMask opens directly |
 | Legit | Presenter tools → Revoke Drainer approval | `approve(Drainer, 0)` | Possibly a popup. Click Continue. For resets only |
 
-Suggested flow (matches `sign-shield-design.md` section 12 and `presenter/DEMO_SCRIPT.md`):
+Suggested flow (matches `wallie-design.md` section 12 and `presenter/DEMO_SCRIPT.md`):
 1. Scam site → **Claim airdrop** → red → **Block**. The balance stays at 850.
 2. Scam site → **Verify eligibility** → red → **Block**.
 3. Legit site → **Approve 100 mUSDT** → green → Continue.
-4. Legit site → **Sign in** → no Sign Shield popup.
+4. Legit site → **Sign in** → no Wallie popup.
 
 ### Restarting the chain
 
@@ -121,7 +121,7 @@ Every `local-chain.sh` restart is a fresh chain. After a restart:
 
 ---
 
-## Optional: "without Sign Shield" moment
+## Optional: "without Wallie" moment
 
 This shows what happens if the user ignores the warning. No keys needed.
 

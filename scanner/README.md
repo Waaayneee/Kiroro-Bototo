@@ -1,4 +1,4 @@
-# Sign Shield scanner (Role 2)
+# Wallie scanner (Role 2)
 
 FastAPI service on `http://localhost:8000` that decodes approval and Permit requests, scores them with the fixed rules in `shared/CONTRACT.md`, and returns a verdict with a one or two sentence explanation.
 

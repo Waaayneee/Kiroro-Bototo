@@ -1,4 +1,4 @@
-# Sign Shield, design outline
+# Wallie, design outline
 
 Date 2026-12-06
 Status, approved by the team
@@ -10,7 +10,7 @@ Items marked **(proposed)** were suggestions and have since been approved. Build
 
 ## 1. What it is
 
-Sign Shield is a browser extension that pops up over a website, like Grammarly, at the moment the site asks your wallet to sign something dangerous. It checks two kinds of request, token approvals and Permit signatures. It works out what the request would really allow, gives a red, amber, or green verdict with one or two plain sentences explaining why, and lets the user choose Continue or Block.
+Wallie is a browser extension that pops up over a website, like Grammarly, at the moment the site asks your wallet to sign something dangerous. It checks two kinds of request, token approvals and Permit signatures. It works out what the request would really allow, gives a red, amber, or green verdict with one or two plain sentences explaining why, and lets the user choose Continue or Block.
 
 It sits on the website side, between the site and the wallet, so it works with any browser wallet (MetaMask, Rabby, Coinbase Wallet, OKX, Phantom, and others) without changing the wallet.
 
@@ -20,7 +20,7 @@ The hackathon theme is "build a tool that helps someone spot, understand, or res
 
 Most crypto theft by drainer sites needs no hacking. The victim is tricked into signing a request they can't read. Wallet popups show raw numbers, contract addresses, or a generic "Signature request" title, so a dangerous Permit looks the same as a harmless login. Scam Sniffer's 2025 report found Permit and Permit2 signatures were the leading signature phishing method, and attackers are moving toward smaller, more frequent thefts that hit less experienced users.
 
-Sign Shield targets the one moment every one of these thefts must pass through, the signature.
+Wallie targets the one moment every one of these thefts must pass through, the signature.
 
 ## 3. Who it's for
 
@@ -58,7 +58,7 @@ Everyday crypto users on desktop browsers, especially newcomers who can't read r
 
 ## 6. What it checks
 
-| Request | How it arrives | What Sign Shield reads |
+| Request | How it arrives | What Wallie reads |
 |---|---|---|
 | ERC-20 `approve` | `eth_sendTransaction`, data starts with `0x095ea7b3` | Token, spender, amount |
 | ERC-20 `increaseAllowance` **(proposed)** | `eth_sendTransaction`, data starts with `0x39509351` | Token, spender, added amount |
@@ -72,9 +72,9 @@ Every other request passes straight through with no popup. A `setApprovalForAll`
 ## 7. User flow
 
 1. The user clicks a button on a website, for example "Claim airdrop."
-2. The site sends a request to the wallet. Sign Shield catches it first and holds it.
-3. If it isn't an approval or Permit, Sign Shield releases it at once and nothing appears.
-4. If it is, Sign Shield shows a small "Checking" popup over the page.
+2. The site sends a request to the wallet. Wallie catches it first and holds it.
+3. If it isn't an approval or Permit, Wallie releases it at once and nothing appears.
+4. If it is, Wallie shows a small "Checking" popup over the page.
 5. The scanner returns a verdict and explanation, usually within a few seconds.
 6. The popup shows the verdict, the explanation, the key facts, and two buttons.
 7. Continue passes the request on to the wallet as normal. Block cancels it, and the site receives a normal "user rejected" response.
@@ -83,7 +83,7 @@ Every other request passes straight through with no popup. A `setApprovalForAll`
 
 ```
 +--------------------------------------------------+
-|  SIGN SHIELD                          HIGH RISK  |
+|  WALLIE                               HIGH RISK  |
 |                                                  |
 |  This is not a claim. It lets a contract created |
 |  3 hours ago take all 850 of your USDT, until    |
@@ -125,7 +125,7 @@ The verdict comes from rules. The AI does not decide it.
 
 **Verdict bands (proposed)** 0 to 29 green, 30 to 59 amber, 60 and above red. The numbers are starting guesses to be tuned on test cases.
 
-**Exposure for signatures.** A Permit moves nothing by itself, so Sign Shield compares the amount it allows with the user's current balance of that token to work out how much is exposed.
+**Exposure for signatures.** A Permit moves nothing by itself, so Wallie compares the amount it allows with the user's current balance of that token to work out how much is exposed.
 
 **If a lookup fails** (block explorer down, timeout), that signal is skipped and the popup says some checks could not be completed. It never shows green purely because data was missing.
 
@@ -163,8 +163,8 @@ The scanner receives the request being signed, the website domain, and the user'
 ## 12. Demo plan
 
 1. Show a plain wallet popup for a Permit next to one for a harmless login, and ask the audience which is dangerous.
-2. Visit a fake airdrop site on Sepolia and click Claim. Sign Shield shows red and explains the Permit. Block it and show the balance is untouched.
-3. Do a normal approval on a legitimate test site. Sign Shield shows green.
+2. Visit a fake airdrop site on Sepolia and click Claim. Wallie shows red and explains the Permit. Block it and show the balance is untouched.
+3. Do a normal approval on a legitimate test site. Wallie shows green.
 4. Do a normal swap or login. No popup appears, showing it stays out of the way.
 
 Demo assets needed are a mock token with Permit support, a drainer contract, a fake airdrop site, and a legitimate test site, all on Sepolia. A recorded backup video is kept in case of network problems.

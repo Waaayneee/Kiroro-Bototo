@@ -1,4 +1,4 @@
-// Sign Shield content script (isolated world). Relays held requests from inpage.js to the
+// Wallie content script (isolated world). Relays held requests from inpage.js to the
 // background worker and draws the popup in a closed Shadow DOM so the site can't style or click it.
 const TIMEOUT_MS = 8000; // CONTRACT section 8
 
@@ -22,13 +22,13 @@ const BADGES = {
 let queue = Promise.resolve(); // one popup at a time
 
 window.addEventListener('message', (e) => {
-  if (e.source !== window || !e.data || e.data.signShield !== 'scan') return;
+  if (e.source !== window || !e.data || e.data.wallie !== 'scan') return;
   const body = e.data.body;
   if (!body || typeof body.request_id !== 'string') return;
   queue = queue
     .then(() => decide(body))
     .catch(() => true) // never leave the page hanging
-    .then((allow) => window.postMessage({ signShield: 'decision', id: body.request_id, allow }, '*'));
+    .then((allow) => window.postMessage({ wallie: 'decision', id: body.request_id, allow }, '*'));
 });
 
 async function decide(body) {
@@ -43,7 +43,7 @@ async function decide(body) {
   } catch (err) {
     res = { ok: false, error: String((err && err.message) || err) }; // e.g. extension reloaded, refresh the page
   }
-  if (!res) res = { ok: false, error: 'No reply from Sign Shield' };
+  if (!res) res = { ok: false, error: 'No reply from Wallie' };
   if (res.ok && res.data.in_scope === false) {
     popup.close();
     return true;
@@ -63,7 +63,7 @@ async function isEnabled() {
 const shortAddr = (a) => (typeof a === 'string' && a.length > 12 ? `${a.slice(0, 6)}...${a.slice(-4)}` : a || '');
 
 function openPopup(body) {
-  const host = document.createElement('sign-shield-popup');
+  const host = document.createElement('wallie-popup');
   host.setAttribute(
     'style',
     'all: initial !important; display: block !important; position: fixed !important; inset: 0 !important; z-index: 2147483647 !important;'
@@ -106,7 +106,7 @@ function openPopup(body) {
 </style>
 <div class="backdrop">
   <div class="card" role="alertdialog" aria-modal="true" aria-labelledby="ss-badge" aria-describedby="ss-summary">
-    <div class="head"><span class="brand">SIGN SHIELD</span><span class="badge" id="ss-badge"></span></div>
+    <div class="head"><span class="brand">WALLIE</span><span class="badge" id="ss-badge"></span></div>
     <p class="summary" id="ss-summary"></p>
     <dl id="ss-rows"></dl>
     <ul id="ss-signals" hidden></ul>
@@ -166,7 +166,7 @@ function openPopup(body) {
     if (!res.ok) {
       setState('error');
       $('ss-summary').textContent =
-        "Sign Shield couldn't check this request. Only continue if you trust this site and expected this request.";
+        "Wallie couldn't check this request. Only continue if you trust this site and expected this request.";
       addRow('Site', body.origin);
       addRow('Method', body.method, true);
       addRow('Reason', res.error);
@@ -175,7 +175,7 @@ function openPopup(body) {
       const det = d.details || {};
       const token = det.token || {};
       setState(d.verdict);
-      $('ss-summary').textContent = d.summary || 'Sign Shield checked this request.';
+      $('ss-summary').textContent = d.summary || 'Wallie checked this request.';
       addRow('Type', TYPE_LABELS[d.request_type] || d.request_type);
       addRow('Token', [token.symbol || shortAddr(token.address), det.amount_display].filter(Boolean).join(', '));
       if (typeof det.exposure_percent === 'number') addRow('Exposed', `${det.exposure_percent}% of your balance`);

@@ -1,4 +1,4 @@
-"""Sign Shield scanner. Run: uvicorn main:app --port 8000"""
+"""Wallie scanner. Run: uvicorn main:app --port 8000"""
 from __future__ import annotations
 
 import json
@@ -19,7 +19,7 @@ from scoring import assess, riskiest
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 log = logging.getLogger("scanner")
 
-app = FastAPI(title="Sign Shield scanner", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Wallie scanner", docs_url=None, redoc_url=None, openapi_url=None)
 # Open CORS is for local development only. Lock this to the extension's origin before shipping.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 

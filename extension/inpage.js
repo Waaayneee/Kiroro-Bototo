@@ -1,8 +1,8 @@
-// Sign Shield page script. Runs in the page's own JS world at document_start.
+// Wallie page script. Runs in the page's own JS world at document_start.
 // Wraps every wallet provider's request(). Approvals and Permits (CONTRACT section 3)
 // are held until the user picks Block or Continue. Everything else goes straight through.
 (() => {
-  const MARK = Symbol.for('signShield.wrapped');
+  const MARK = Symbol.for('wallie.wrapped');
   const post = window.postMessage.bind(window);
   const pending = new Map();
 
@@ -110,12 +110,12 @@
   function askUser(body) {
     return new Promise((resolve) => {
       pending.set(body.request_id, resolve);
-      post({ signShield: 'scan', body }, '*');
+      post({ wallie: 'scan', body }, '*');
     });
   }
 
   window.addEventListener('message', (e) => {
-    if (e.source !== window || !e.data || e.data.signShield !== 'decision') return;
+    if (e.source !== window || !e.data || e.data.wallie !== 'decision') return;
     const resolve = pending.get(e.data.id);
     if (!resolve) return;
     pending.delete(e.data.id);
@@ -150,7 +150,7 @@
       }
       if (Array.isArray(provider.providers)) provider.providers.forEach(wrap);
     } catch (err) {
-      console.warn('[Sign Shield] could not wrap a wallet provider', err);
+      console.warn('[Wallie] could not wrap a wallet provider', err);
     }
   }
 

@@ -1,4 +1,4 @@
-// Sign Shield background worker. Does the scanner fetch, since page CSP can block fetches from the page.
+// Wallie background worker. Does the scanner fetch, since page CSP can block fetches from the page.
 const SCANNER_URL = 'http://localhost:8000';
 const TIMEOUT_MS = 8000; // CONTRACT section 8
 const MOCK_SCANNER = false; // true = answer from dev-fixtures/ instead of the scanner

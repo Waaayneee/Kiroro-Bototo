@@ -1,17 +1,17 @@
 # Role 3, Demo assets (paste everything below into Claude Code)
 
-You are building the test contracts and demo websites for Sign Shield in a 2 hour hackathon. Three other people are building other parts at the same time in other folders. Work fast, keep it simple, and finish the must-haves before anything else.
+You are building the test contracts and demo websites for Wallie in a 2 hour hackathon. Three other people are building other parts at the same time in other folders. Work fast, keep it simple, and finish the must-haves before anything else.
 
 ## Background
 
-Sign Shield warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens.
+Wallie warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens.
 
 A Chrome extension (Role 1, `extension/`) catches approval and Permit requests on any website and sends them to a Python scanner (Role 2, `scanner/`, on `localhost:8000`), which returns a red, amber, or green verdict with a plain explanation. The extension shows it in a popup with Block and Continue. A presenter (Role 4, `presenter/`) merges everything at 1:15 and runs the demo on the demo laptop.
 
 Your job is the stage the demo runs on. Test contracts on Sepolia, a fake scam site, a legitimate site, and clear run steps the presenter can follow without you.
 
 Read these files before writing code, in this order.
-1. `sign-shield-design.md` (what the product does and why, demo plan in section 12)
+1. `wallie-design.md` (what the product does and why, demo plan in section 12)
 2. `shared/CONTRACT.md` (ports, domains, request types, and the `demo/deployments.json` format in section 9)
 3. `TEAM_ROLES.md` (timeline and git rules)
 
@@ -44,11 +44,11 @@ Read these files before writing code, in this order.
 5. Legit site in `demo/legit-site/index.html`, styled as a plain "SafeSwap" app. Buttons are
    - "Connect wallet"
    - "Approve 100 mUSDT", which sends `approve(SafeSwapRouter, 100 mUSDT)`
-   - "Sign in", which sends a `personal_sign` login message (Sign Shield should NOT pop up for this)
+   - "Sign in", which sends a `personal_sign` login message (Wallie should NOT pop up for this)
 6. `demo/README.md` with the exact steps for the presenter to run everything on the demo laptop. Include the `/etc/hosts` lines, the commands to serve both sites, how to start the scanner (point to `scanner/README.md`), how to load the extension (point to `extension/README.md`), adding Sepolia and importing mUSDT in MetaMask, and which button triggers which request.
 
 ### Should-have (target 0:55 to 1:15)
-7. A "without Sign Shield" script in `demo/scripts/`. After the demo wallet approves the Drainer, running the script calls the Drainer to take the approved mUSDT, so the audience sees what Sign Shield prevents. Add a `remint` script that tops the demo wallet back up to 850 mUSDT, and document both in `demo/README.md`.
+7. A "without Wallie" script in `demo/scripts/`. After the demo wallet approves the Drainer, running the script calls the Drainer to take the approved mUSDT, so the audience sees what Wallie prevents. Add a `remint` script that tops the demo wallet back up to 850 mUSDT, and document both in `demo/README.md`.
 
 ### Nice-to-have
 - An NFT contract and a "Free mint" button on the scam site that asks for `setApprovalForAll` to the Drainer
@@ -60,7 +60,7 @@ Stay available. Role 4 will merge and test. If they report a bug in your folder,
 Only files inside `demo/`.
 
 ## Do not touch
-- Anything outside `demo/`, including `shared/`, `prompts/`, `extension/`, `scanner/`, `presenter/`, root files, and `sign-shield-design.md`. Read them, never edit them.
+- Anything outside `demo/`, including `shared/`, `prompts/`, `extension/`, `scanner/`, `presenter/`, root files, and `wallie-design.md`. Read them, never edit them.
 - Never commit `demo/.env` or any private key.
 - Never use a wallet that holds real money.
 - Never `git add .` or `git add -A`. Only `git add demo/`.
@@ -80,7 +80,7 @@ Hard stop on new features at 1:15. Push your final work by then.
 ## How to verify it works
 1. `demo/deployments.json` exists, matches CONTRACT section 9, and all addresses show on Sepolia Etherscan.
 2. The demo wallet's address holds 850 mUSDT (check on Sepolia Etherscan or ask Role 4 to check MetaMask).
-3. With your own browser and MetaMask on Sepolia (no Sign Shield loaded), each button on both sites opens the right MetaMask popup (Permit2 signature, approve, login).
+3. With your own browser and MetaMask on Sepolia (no Wallie loaded), each button on both sites opens the right MetaMask popup (Permit2 signature, approve, login).
 4. If you built item 7, the drain script moves the approved mUSDT and the remint script restores 850.
 5. Someone who has never seen the project could follow `demo/README.md` start to finish.
 

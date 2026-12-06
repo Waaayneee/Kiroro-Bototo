@@ -1,15 +1,15 @@
 # Role 1, Extension (paste everything below into Claude Code)
 
-You are building the browser extension part of Sign Shield for a 2 hour hackathon. Three other people are building other parts at the same time in other folders. Work fast, keep it simple, and finish the must-haves before anything else.
+You are building the browser extension part of Wallie for a 2 hour hackathon. Three other people are building other parts at the same time in other folders. Work fast, keep it simple, and finish the must-haves before anything else.
 
 ## Background
 
-Sign Shield warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens. Wallet popups show raw data, so people can't tell a harmful Permit from a harmless login.
+Wallie warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens. Wallet popups show raw data, so people can't tell a harmful Permit from a harmless login.
 
-Sign Shield is a Chrome extension that sits on the website side, between the page and the wallet. When a page asks the wallet to sign an approval or Permit, the extension holds the request, sends it to a scanner service, and shows a Grammarly-style popup over the page with a red, amber, or green verdict, a plain explanation, and Block and Continue buttons. Everything else passes straight through with no popup.
+Wallie is a Chrome extension that sits on the website side, between the page and the wallet. When a page asks the wallet to sign an approval or Permit, the extension holds the request, sends it to a scanner service, and shows a Grammarly-style popup over the page with a red, amber, or green verdict, a plain explanation, and Block and Continue buttons. Everything else passes straight through with no popup.
 
 Read these files before writing code, in this order.
-1. `sign-shield-design.md` (what the product does and why)
+1. `wallie-design.md` (what the product does and why)
 2. `shared/CONTRACT.md` (the exact API, request types, and rules you must follow)
 3. `TEAM_ROLES.md` (timeline and git rules)
 
@@ -32,7 +32,7 @@ Read these files before writing code, in this order.
 3. In-scope filter exactly as in CONTRACT section 3. Out of scope requests go straight to the wallet with no delay and no popup.
 4. For in-scope requests, build the `POST /scan` body from CONTRACT section 4. `origin` is `location.hostname`. Get `chain_id` and `from` from the provider (`eth_chainId`, `eth_accounts`) or from the request params.
 5. Message path page script to isolated content script to background worker. The background worker does the `fetch` to the scanner, because page CSP can block fetches made from the page.
-6. Popup overlay drawn in a Shadow DOM so the site's CSS can't break it. States are Checking, Result (green, amber, red), and Couldn't check (CONTRACT section 8). Show the summary, request type, token, amount, spender (shortened), expiry, the signals list, and Block and Continue buttons. Use the sketch in `sign-shield-design.md` section 7.
+6. Popup overlay drawn in a Shadow DOM so the site's CSS can't break it. States are Checking, Result (green, amber, red), and Couldn't check (CONTRACT section 8). Show the summary, request type, token, amount, spender (shortened), expiry, the signals list, and Block and Continue buttons. Use the sketch in `wallie-design.md` section 7.
 7. Continue forwards the original request to the wallet unchanged and returns its result to the page. Block rejects with `{ code: 4001, message: "User rejected the request." }`.
 8. Mock mode. Copy `shared/fixtures/response_*.json` into `extension/dev-fixtures/`. If a constant `MOCK_SCANNER = true` is set in the background worker, return the red fixture for permits and unlimited approvals and the green fixture otherwise, so you can build before the scanner exists. Default it to `false` before you finish.
 
@@ -49,7 +49,7 @@ Read these files before writing code, in this order.
 Only files inside `extension/`.
 
 ## Do not touch
-- Anything outside `extension/`, including `shared/`, `prompts/`, `scanner/`, `demo/`, root files, and `sign-shield-design.md`. Read them, never edit them.
+- Anything outside `extension/`, including `shared/`, `prompts/`, `scanner/`, `demo/`, root files, and `wallie-design.md`. Read them, never edit them.
 - Never ask for, read, or store private keys or seed phrases.
 - Never `git add .` or `git add -A`. Only `git add extension/`.
 

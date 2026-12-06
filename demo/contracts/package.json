@@ -1,7 +1,7 @@
 {
-  "name": "sign-shield-demo-contracts",
+  "name": "wallie-demo-contracts",
   "private": true,
-  "description": "Solidity dependencies for the Sign Shield demo contracts (used by Foundry via remappings)",
+  "description": "Solidity dependencies for the Wallie demo contracts (used by Foundry via remappings)",
   "dependencies": {
     "@openzeppelin/contracts": "5.1.0",
     "forge-std": "github:foundry-rs/forge-std#v1.9.4"

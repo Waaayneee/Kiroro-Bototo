@@ -4,7 +4,7 @@ pragma solidity ^0.8.24;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /// @title SafeSwapRouter
-/// @notice Harmless stand-in for a legitimate app's spender in the Sign Shield demo.
+/// @notice Harmless stand-in for a legitimate app's spender in the Wallie demo.
 ///         It can only move tokens a user explicitly asks it to, and only back to that user.
 contract SafeSwapRouter {
     event Deposited(address indexed user, address indexed token, uint256 amount);

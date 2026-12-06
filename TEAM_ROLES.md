@@ -1,4 +1,4 @@
-# Sign Shield team roles (2 hour build)
+# Wallie team roles (2 hour build)
 
 Four people build in parallel. Three use Claude Code, one uses Codex. Each role owns one folder and never edits outside it, so merging is conflict-free.
 
@@ -9,13 +9,13 @@ Four people build in parallel. Three use Claude Code, one uses Codex. Each role 
 | 3. Demo assets | Claude Code | `demo/` | Sepolia contracts, `deployments.json`, scam site, legit site, run steps |
 | 4. Presenter | Codex | `presenter/` | Demo laptop setup, demo script, judge Q&A, final merge, testing, rehearsal, backup video. Presents the demo alone |
 
-Read these first, in this order: `sign-shield-design.md`, `shared/CONTRACT.md`, then your prompt in `prompts/`.
+Read these first, in this order: `wallie-design.md`, `shared/CONTRACT.md`, then your prompt in `prompts/`.
 
 ---
 
 ## Before anyone starts (Wayne, about 10 minutes)
 
-- [ ] Commit and push `shared/`, `prompts/`, `.gitignore`, `TEAM_ROLES.md`, and `sign-shield-design.md` to `main`
+- [ ] Commit and push `shared/`, `prompts/`, `.gitignore`, `TEAM_ROLES.md`, and `wallie-design.md` to `main`
 - [ ] Send each teammate their prompt file from `prompts/`
 - [ ] Get Sepolia ETH from a faucet for two throwaway, testnet-only wallets (do this first, faucets can be slow)
   - A deployer wallet for Role 3, used only to deploy contracts

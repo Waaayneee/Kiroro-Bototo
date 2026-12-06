@@ -1,15 +1,15 @@
 # Role 2, Scanner (paste everything below into Claude Code)
 
-You are building the scanner service for Sign Shield in a 2 hour hackathon. Three other people are building other parts at the same time in other folders. Work fast, keep it simple, and finish the must-haves before anything else.
+You are building the scanner service for Wallie in a 2 hour hackathon. Three other people are building other parts at the same time in other folders. Work fast, keep it simple, and finish the must-haves before anything else.
 
 ## Background
 
-Sign Shield warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens.
+Wallie warns crypto users before they sign a dangerous wallet request. Drainer sites trick people into signing token approvals or Permit signatures that hand over their tokens.
 
 A Chrome extension (built by Role 1) catches approval and Permit requests on any website and sends them to your scanner. Your scanner decodes the request, checks the spender and the website, scores the risk with fixed rules, asks OpenAI to turn the findings into one or two plain sentences, and returns a verdict. The extension shows that verdict in a popup with Block and Continue.
 
 Read these files before writing code, in this order.
-1. `sign-shield-design.md` (what the product does and why)
+1. `wallie-design.md` (what the product does and why)
 2. `shared/CONTRACT.md` (the exact API, request types, signals, points, and bands you must follow)
 3. `TEAM_ROLES.md` (timeline and git rules)
 
@@ -57,7 +57,7 @@ Read these files before writing code, in this order.
 Only files inside `scanner/`. Include `scanner/requirements.txt`, `scanner/.env.example` (names only, no real keys), and `scanner/README.md` with run steps.
 
 ## Do not touch
-- Anything outside `scanner/`, including `shared/`, `prompts/`, `extension/`, `demo/`, root files, and `sign-shield-design.md`. You may READ `demo/deployments.json` at runtime, never write it.
+- Anything outside `scanner/`, including `shared/`, `prompts/`, `extension/`, `demo/`, root files, and `wallie-design.md`. You may READ `demo/deployments.json` at runtime, never write it.
 - Never commit `.env` or any real key.
 - Never `git add .` or `git add -A`. Only `git add scanner/`.
 

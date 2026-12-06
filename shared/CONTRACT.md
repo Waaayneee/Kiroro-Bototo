@@ -1,4 +1,4 @@
-# Sign Shield shared contract
+# Wallie shared contract
 
 This file is FROZEN once the team starts. Nobody edits anything in `shared/` during the build. If something here is wrong, tell Wayne, and Wayne changes it on `main` and tells everyone to pull.
 
@@ -14,7 +14,7 @@ Every role builds against this file so the three parts fit together without anyo
 | `scanner/` | Role 2 (Scanner) | Read only |
 | `demo/` | Role 3 (Demo assets) | Read only |
 | `presenter/` | Role 4 (Presenter, uses Codex) | Read only |
-| `shared/`, `prompts/`, `.gitignore`, `README.md`, `TEAM_ROLES.md`, `sign-shield-design.md` | Wayne | Read only |
+| `shared/`, `prompts/`, `.gitignore`, `README.md`, `TEAM_ROLES.md`, `wallie-design.md` | Wayne | Read only |
 
 No root `package.json`, no root `requirements.txt`, no root lockfile. Each role keeps its own dependencies, `.env`, `.env.example`, and `README.md` inside its own folder.
 
@@ -134,7 +134,7 @@ Rule: if `incomplete_checks` is not empty and the verdict would be green, return
 ## 8. Extension behaviour
 
 - Shows a small "Checking" popup over the page while waiting.
-- Waits up to 8 seconds for the scanner. On timeout or error it shows an amber popup saying Sign Shield couldn't check the request, with the origin and method, plus Block and Continue.
+- Waits up to 8 seconds for the scanner. On timeout or error it shows an amber popup saying Wallie couldn't check the request, with the origin and method, plus Block and Continue.
 - Continue forwards the original request to the wallet unchanged and returns the wallet's result to the page.
 - Block rejects the page's promise with the standard EIP-1193 error `{ "code": 4001, "message": "User rejected the request." }`.
 - Never blocks on its own. Never asks for, reads, or stores keys or seed phrases.

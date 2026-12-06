@@ -6,7 +6,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 /// @title Drainer
 /// @notice TESTNET DEMO ONLY. Shows what a drainer does once a victim approves it:
 ///         it pulls the victim's approved tokens to the attacker.
-///         Intentionally left unverified on Etherscan so Sign Shield flags it.
+///         Intentionally left unverified on Etherscan so Wallie flags it.
 contract Drainer {
     address public immutable attacker;
 

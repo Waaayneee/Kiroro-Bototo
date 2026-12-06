@@ -6,7 +6,7 @@ import {ERC20Permit} from "@openzeppelin/contracts/token/ERC20/extensions/ERC20P
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 
 /// @title MockUSD (mUSDT)
-/// @notice Testnet-only stablecoin stand-in for the Sign Shield demo.
+/// @notice Testnet-only stablecoin stand-in for the Wallie demo.
 ///         ERC-20 with ERC-2612 Permit, 6 decimals, owner-only mint.
 contract MockUSD is ERC20, ERC20Permit, Ownable {
     constructor(address initialOwner) ERC20("Mock USD", "mUSDT") ERC20Permit("Mock USD") Ownable(initialOwner) {}
