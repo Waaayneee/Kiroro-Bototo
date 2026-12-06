@@ -1,0 +1,16 @@
+{
+  "_note": "Brands the lookalike check protects. A site is legit if it is one of these domains or a subdomain of it. Brand names that are everyday words (curve, sushi, blur, lido) are left out to avoid false alarms.",
+  "domains": [
+    "uniswap.org",
+    "app.uniswap.org",
+    "opensea.io",
+    "metamask.io",
+    "pancakeswap.finance",
+    "aave.com",
+    "binance.com",
+    "1inch.io",
+    "coinbase.com",
+    "rabby.io",
+    "etherscan.io"
+  ]
+}
